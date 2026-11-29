@@ -15,6 +15,7 @@ function App() {
         // Если там не только пробел(ы), то добавляем задачу
         if (text.trim().length > 0) {
           try {
+            // Выполняем в коде на Rust функцию add_task
             await invoke("add_task", { text })
               .then(() => {
                 console.log("Задача добавлена");
@@ -36,7 +37,13 @@ function App() {
         break;
       case "Escape":
         try {
-          await invoke("hide_app");
+          // Если нажали на ESC, то скрываем окно путем вызове функции hide_app в Rust
+          await invoke("hide_app")
+          .catch((err) => { // Если не можем спрятать окно, очистим ввод и выводим ошибку в placeholder
+            setText("")
+            // Выведем ошибку в placeholder
+            setError(String(err));
+          });
         } catch (e) {
           console.error("Ошибка скрытия окна", e);
         }
@@ -50,8 +57,8 @@ function App() {
   useEffect(() => {
     const initBlurListener = async () => {
       try {
-        const unlisten = await getCurrentWindow().listen("tauri://blur", () => {
-          invoke("hide_app");
+        const unlisten = await getCurrentWindow().listen("tauri://blur", async () => {
+          await invoke("hide_app");
         });
         return unlisten;
       } catch (e) {

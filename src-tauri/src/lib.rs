@@ -81,14 +81,18 @@ fn add_task(text: String) -> Result<(), String> {
 /// Выйти из приложения
 #[tauri::command]
 fn exit_app(app: AppHandle) {
+    // Очистим ресурсы перед выходом
+    app.cleanup_before_exit();
+    // А вот теперь выйдем
     app.exit(0);
 }
 
-/// Переключить видимость окна
+/// Переключить видимость окна (По идее я этим не пользовался, но пусть будет)
 #[tauri::command]
 fn toggle_app(app: AppHandle) -> Result<(), tauri::Error> {
+    // Получим главное окно
     let window = get_main_window(&app)?;
-
+    // Если окно видимо - скроем его
     if window.is_visible().unwrap_or(false) {
         window.hide()?;
     } else {
