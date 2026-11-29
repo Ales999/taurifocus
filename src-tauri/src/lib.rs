@@ -55,7 +55,7 @@ fn add_task(text: String) -> Result<(), String> {
     #[cfg(debug_assertions)]
     println!("Строка не пустая - добавляем в задачу");
 
-    let timestamp = chrono::Local::now().format("%d-%m-%Y %H:%M").to_string();
+    let timestamp = jiff::ZonedDateTime::now().strftime("%d-%m-%Y %H:%M").to_string();
     let formatted_text = format!("{} | {}", timestamp, new_text);
 
     let home_dir = home_dir().ok_or("доступа к домашней директории")?;
